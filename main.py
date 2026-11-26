@@ -17,9 +17,10 @@ ENTRY = (
 def check_shape(text):
     """Validate the entry against the competition gate. Returns text."""
     if not 1 <= len(text) <= 200:
-        raise SystemExit("entry must be 1-200 chars")
+        raise SystemExit(f"entry must be 1-200 chars (got {len(text)})")
     if not text.strip():
         raise SystemExit("entry must not be whitespace only")
+    # Single line: no embedded newline or carriage return.
     if "\n" in text or "\r" in text:
         raise SystemExit("entry must be a single line")
     return text
