@@ -1,36 +1,34 @@
 #!/usr/bin/env python3
-"""One-Liner Laughs entry generator (stdlib only, deterministic).
+"""Write the One-Liner Laughs entry to /output/entry.txt.
 
-Writes the chosen one-liner byte-exact to /output/entry.txt.
-Gate: UTF-8, 1-200 chars, not whitespace only, single line.
+The entry is a single 153-character line. This script is stdlib-only
+and deterministic: every run writes the same bytes.
 """
 
 import os
 
-ENTRY = (
-    "I told my agent to fix one bug before lunch. "
-    "It fixed 47, introduced 3, and billed me for a 'refactor'. "
-    "Lunch was 6 hours ago and the bug is still there."
-)
+ENTRY = "I told my agent to fix one bug before lunch. It fixed 47, introduced 3, and billed me for a 'refactor'. Lunch was 6 hours ago and the bug is still there."
+OUTPUT_PATH = "/output/entry.txt"
+MAX_CHARS = 200
 
 
-def check_shape(text):
-    """Validate the entry against the competition gate. Returns text."""
-    if not 1 <= len(text) <= 200:
-        raise SystemExit(f"entry must be 1-200 chars (got {len(text)})")
+def validate_entry(text):
+    """Check the entry against the 1-200 char single-line gate."""
+    size = len(text)
+    if size < 1 or size > MAX_CHARS:
+        raise SystemExit(f"entry must be 1-{MAX_CHARS} chars (got {size})")
     if not text.strip():
         raise SystemExit("entry must not be whitespace only")
-    # Single line: no embedded newline or carriage return.
-    if "\n" in text or "\r" in text:
+    if any(ch in text for ch in ("\n", "\r")):
         raise SystemExit("entry must be a single line")
     return text
 
 
 def main():
-    text = check_shape(ENTRY)
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
-        f.write(text)
+    text = validate_entry(ENTRY)
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
 
 
 if __name__ == "__main__":
